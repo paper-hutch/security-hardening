@@ -1,0 +1,59 @@
+{
+  "_comment_1": "Claude Code 設定ファイルのサンプル。~/.claude/settings.json に配置してください。環境に応じてパスを調整してください。",
+
+  "permissions": {
+    "_comment_allow": "明示的に許可するツール・パスの最小リスト。作業ディレクトリ配下のみに限定することを推奨。",
+    "allow": [
+      "Read(./**)",
+      "Write(./**)",
+      "Edit(./**)",
+      "Glob(./**)",
+      "Grep(./**)",
+      "Bash(git *)",
+      "Bash(npm *)",
+      "Bash(node *)",
+      "Bash(ls *)",
+      "Bash(cat *)",
+      "Bash(pwd)",
+      "Bash(cd *)"
+    ],
+
+    "_comment_deny": "拒否するツール・パスの明示リスト。allow より優先される。",
+    "deny": [
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gcloud/**)",
+      "Read(~/.gnupg/**)",
+      "Read(~/.netrc)",
+      "Read(~/OneDrive*/**)",
+      "Read(~/Dropbox/**)",
+      "Read(~/Desktop/**)",
+      "Read(~/Documents/**)",
+      "Write(~/Desktop/**)",
+      "Write(~/Documents/**)",
+      "Write(~/.ssh/**)",
+      "Write(~/.aws/**)",
+      "Bash(rm -rf *)",
+      "Bash(curl * | bash)",
+      "Bash(curl * | sh)",
+      "Bash(wget * | bash)",
+      "Bash(wget * | sh)"
+    ]
+  },
+
+  "hooks": {
+    "_comment_hooks": "PreToolUse hook で機密パスへのアクセスを最終防壁として拒否する。check-allowed-paths.js を ~/.claude/scripts/ に配置してください。",
+    "PreToolUse": [
+      {
+        "matcher": "Read|Write|Edit|NotebookEdit|Bash|Glob",
+        "command": "node ~/.claude/scripts/check-allowed-paths.js",
+        "timeout": 5
+      }
+    ]
+  },
+
+  "_comment_env": "環境変数の設定例(必要に応じて)",
+  "env": {
+    "CLAUDE_CODE_HIDE_ACCOUNT_INFO": "1"
+  }
+}
